@@ -270,6 +270,10 @@ footer{border-top:1px solid var(--border);background:var(--ink3);padding-top:64p
 .lb-prev,.lb-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(34,24,19,.8);border:1px solid var(--border2);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px}
 .lb-prev{left:16px}.lb-next{right:16px}
 
+/* SECTION TITLE (shared) */
+.section-title{font-family:'Fraunces',serif;font-size:clamp(40px,5vw,56px);line-height:.95;letter-spacing:-.018em;color:var(--sand)}
+.section-title em{font-style:italic;color:var(--gold2)}
+
 /* ANIMATIONS */
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 .fade-up{animation:fadeUp .6s ease forwards}
@@ -518,7 +522,7 @@ footer{border-top:1px solid var(--border);background:var(--ink3);padding-top:64p
 <section id="experiences">
   <div class="container">
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
-      <h2 class="display" style="font-family:'Fraunces',serif;font-size:clamp(40px,5vw,56px);line-height:.95;letter-spacing:-.018em;color:var(--sand)">Expériences,<br/><em style="font-style:italic;color:var(--gold2)">si vous voulez.</em></h2>
+      <h2 class="display section-title">Expériences,<br/><em>si vous voulez.</em></h2>
       <div style="font-size:13.8px;color:var(--muted);display:none" class="md-show">On organise. Vous profitez.</div>
     </div>
     <div class="exp-grid" id="expGrid"></div>
@@ -545,7 +549,7 @@ footer{border-top:1px solid var(--border);background:var(--ink3);padding-top:64p
 <section id="galerie">
   <div class="container">
     <div class="gallery-head">
-      <h2 class="display" style="font-family:'Fraunces',serif;font-size:clamp(40px,5vw,56px);line-height:.95;letter-spacing:-.018em;color:var(--sand)">Galerie</h2>
+      <h2 class="display section-title">Galerie</h2>
       <a href="#" style="font-size:13.6px;color:var(--gold);display:inline-flex;align-items:center;gap:4px">
         @riadzahir
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
@@ -558,7 +562,7 @@ footer{border-top:1px solid var(--border);background:var(--ink3);padding-top:64p
 <!-- JOURNAL -->
 <section id="journal">
   <div class="container">
-    <h2 class="display" style="font-family:'Fraunces',serif;font-size:clamp(40px,5vw,56px);line-height:.95;letter-spacing:-.018em;color:var(--sand)">Carnet de <em style="font-style:italic;color:var(--gold2)">Marrakech</em></h2>
+    <h2 class="display section-title">Carnet de <em>Marrakech</em></h2>
     <div class="journal-grid">
       <div class="journal-card">
         <div class="jcat">Adresse</div>
@@ -820,6 +824,46 @@ footer{border-top:1px solid var(--border);background:var(--ink3);padding-top:64p
 </div>
 
 <script>
+/* ===== SHARED UTILITIES ===== */
+
+/** DOM shorthand: getElementById */
+const $ = id => document.getElementById(id);
+
+/** Reusable SVG icons */
+const ICONS = {
+  close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  arrow: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  arrowSm: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>',
+};
+
+/**
+ * Toggle a drawer/panel + optional overlay.
+ * Manages the `open` class and body scroll lock.
+ */
+function togglePanel(drawerId, overlayId, open) {
+  const drawer = $(drawerId);
+  if (drawer) drawer.classList.toggle('open', open);
+  if (overlayId) {
+    const overlay = $(overlayId);
+    if (overlay) overlay.classList.toggle('open', open);
+  }
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+}
+
+/** Get the currently selected room (with fallback to first). */
+function getSelectedRoom() {
+  return ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
+}
+
+/** Calculate total price for the current booking. */
+function calcTotal(room, nights) {
+  return room.price * nights;
+}
+
+/* ===== DATA ===== */
+
 const IMAGES = {
   hero: "https://i.ibb.co/HDrN8Q1z/zakaria-zayane-R43-GFASFGWo-unsplash.jpg",
   patio: "https://i.ibb.co/RTW5kJ6x/photoriadenbasjpeg.jpg",
@@ -874,12 +918,12 @@ let lbIdx = 0;
 let selectedRoomId = ROOMS[0].id;
 
 // YEAR
-document.getElementById('year').textContent = new Date().getFullYear();
+$('year').textContent = new Date().getFullYear();
 
 // ===== BASE HERO JS (from redesign-riad-zahir-website) =====
 
 // CURSOR (BASE)
-const cursorBase = document.getElementById('cursorBase');
+const cursorBase = $('cursorBase');
 if (cursorBase && window.matchMedia('(pointer:fine)').matches) {
   let mx = -120, my = -120, cx = -120, cy = -120;
   document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
@@ -906,7 +950,7 @@ if (cursorBase && window.matchMedia('(pointer:fine)').matches) {
 
 // PRELOADER (BASE)
 window.addEventListener('load', () => {
-  const fill = document.getElementById('loadFill');
+  const fill = $('loadFill');
   if (!fill) return;
   let w = 0;
   const interval = setInterval(() => {
@@ -915,7 +959,7 @@ window.addEventListener('load', () => {
     fill.style.width = w + '%';
   }, 12);
   setTimeout(() => {
-    const el = document.getElementById('preloaderBase');
+    const el = $('preloaderBase');
     if (el) { el.style.opacity = '0'; setTimeout(() => el.style.display = 'none', 750); }
     // Hero stagger animation
     const heroTl = gsap ? gsap.timeline() : null;
@@ -936,7 +980,7 @@ if (typeof ScrollTrigger !== 'undefined') {
   ScrollTrigger.create({
     start: 'top -24',
     onUpdate: self => {
-      document.getElementById('headerBase').classList.toggle('scrolled', self.progress > 0);
+      $('headerBase').classList.toggle('scrolled', self.progress > 0);
     }
   });
 }
@@ -957,19 +1001,19 @@ if (typeof gsap !== 'undefined') {
 } else {
   window.addEventListener('scroll', () => {
     const s = window.scrollY;
-    const h = document.getElementById('hero');
+    const h = $('hero');
     if (h) {
       const progress = Math.min(s / h.offsetHeight, 1);
-      document.getElementById('heroParallax').style.transform = `translateY(${progress * 15}px) scale(1.08)`;
-      document.getElementById('heroContent').style.transform = `translateY(${-progress * 70}px)`;
-      document.getElementById('heroContent').style.opacity = 1 - progress;
+      $('heroParallax').style.transform = `translateY(${progress * 15}px) scale(1.08)`;
+      $('heroContent').style.transform = `translateY(${-progress * 70}px)`;
+      $('heroContent').style.opacity = 1 - progress;
     }
   });
 }
 
 // MOBILE MENU
-document.getElementById('menuToggle')?.addEventListener('click', () => {
-  const mm = document.getElementById('mobileMenuBase');
+$('menuToggle')?.addEventListener('click', () => {
+  const mm = $('mobileMenuBase');
   const isOpen = mm.classList.toggle('open');
   if (isOpen) {
     document.querySelectorAll('.menuLink').forEach((el, i) => {
@@ -986,13 +1030,13 @@ document.getElementById('menuToggle')?.addEventListener('click', () => {
 });
 document.querySelectorAll('.menuLink').forEach(el => {
   el.addEventListener('click', () => {
-    document.getElementById('mobileMenuBase').classList.remove('open');
+    $('mobileMenuBase').classList.remove('open');
     document.body.style.overflow = '';
   });
 });
 
 // ROOMS GRID
-const rg = document.getElementById('roomsGrid');
+const rg = $('roomsGrid');
 ROOMS.forEach(r => {
   const el = document.createElement('article');
   el.className = 'room-card';
@@ -1005,14 +1049,14 @@ ROOMS.forEach(r => {
     <div class="room-body">
       <div class="room-name display">${r.name}</div>
       <div class="room-meta">${r.size} · ${r.guests} pers. · ${r.beds}</div>
-      <div class="room-cta">Voir la chambre <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      <div class="room-cta">Voir la chambre ${ICONS.arrow}</div>
     </div>`;
   el.addEventListener('click', () => openRoomDrawer(r));
   rg.appendChild(el);
 });
 
 // EXPERIENCES GRID
-const eg = document.getElementById('expGrid');
+const eg = $('expGrid');
 EXPERIENCES.forEach(exp => {
   eg.innerHTML += `<div class="exp-card">
     <img src="${exp.img}" alt="${exp.title}" loading="lazy"/>
@@ -1027,9 +1071,9 @@ EXPERIENCES.forEach(exp => {
 // TESTIMONIALS
 function renderTesti() {
   const t = TESTIMONIALS[testiIdx];
-  document.getElementById('testiQuote').innerHTML = `<span class="q">&ldquo;</span>${t.text}<span class="q">&rdquo;</span>`;
-  document.getElementById('testiAuthor').innerHTML = `${t.author} · <span>${t.location}</span>`;
-  document.getElementById('testiCount').textContent = `${testiIdx+1} / ${TESTIMONIALS.length}`;
+  $('testiQuote').innerHTML = `<span class="q">&ldquo;</span>${t.text}<span class="q">&rdquo;</span>`;
+  $('testiAuthor').innerHTML = `${t.author} · <span>${t.location}</span>`;
+  $('testiCount').textContent = `${testiIdx+1} / ${TESTIMONIALS.length}`;
 }
 function changeTesti(d) {
   testiIdx = (testiIdx + d + TESTIMONIALS.length) % TESTIMONIALS.length;
@@ -1038,7 +1082,7 @@ function changeTesti(d) {
 renderTesti();
 
 // GALLERY
-const gg = document.getElementById('galleryGrid');
+const gg = $('galleryGrid');
 GALLERY.forEach((g, i) => {
   const el = document.createElement('div');
   el.className = 'g-item' + (g.big ? ' big' : '');
@@ -1049,45 +1093,37 @@ GALLERY.forEach((g, i) => {
 
 // ROOM DRAWER
 function openRoomDrawer(r) {
-  document.getElementById('drawerImg').src = r.img;
-  document.getElementById('drawerTag').textContent = r.tag;
-  document.getElementById('drawerName').textContent = r.name;
-  document.getElementById('drawerPrice').textContent = r.price + '€';
-  document.getElementById('drawerMeta').textContent = `${r.size} · ${r.guests} pers · ${r.beds}`;
-  document.getElementById('drawerStory').textContent = r.story;
-  document.getElementById('drawerAmenities').innerHTML = r.amenities.map(a => `<span class="drawer-amenity">${a}</span>`).join('');
-  document.getElementById('room-drawer').classList.add('open');
-  document.getElementById('room-drawer-overlay').classList.add('open');
-  document.documentElement.style.overflow = 'hidden';
+  $('drawerImg').src = r.img;
+  $('drawerTag').textContent = r.tag;
+  $('drawerName').textContent = r.name;
+  $('drawerPrice').textContent = r.price + '€';
+  $('drawerMeta').textContent = `${r.size} · ${r.guests} pers · ${r.beds}`;
+  $('drawerStory').textContent = r.story;
+  $('drawerAmenities').innerHTML = r.amenities.map(a => `<span class="drawer-amenity">${a}</span>`).join('');
+  togglePanel('room-drawer', 'room-drawer-overlay', true);
 }
 function closeRoomDrawer() {
-  document.getElementById('room-drawer').classList.remove('open');
-  document.getElementById('room-drawer-overlay').classList.remove('open');
-  document.documentElement.style.overflow = '';
+  togglePanel('room-drawer', 'room-drawer-overlay', false);
 }
 
 // BOOKING DRAWER
 function openBooking() {
-  document.getElementById('booking-drawer').classList.add('open');
-  document.getElementById('booking-overlay').classList.add('open');
-  document.documentElement.style.overflow = 'hidden';
+  togglePanel('booking-drawer', 'booking-overlay', true);
   renderBdRooms();
   updateBdSummary();
 }
 function closeBooking() {
-  document.getElementById('booking-drawer').classList.remove('open');
-  document.getElementById('booking-overlay').classList.remove('open');
-  document.documentElement.style.overflow = '';
+  togglePanel('booking-drawer', 'booking-overlay', false);
 }
 
 function changeBdGuests(d) {
   bdGuests = Math.min(6, Math.max(1, bdGuests + d));
-  document.getElementById('bdGuestsLabel').textContent = bdGuests;
+  $('bdGuestsLabel').textContent = bdGuests;
   updateBdSummary();
 }
 
 function renderBdRooms() {
-  const g = document.getElementById('bdRoomsGrid');
+  const g = $('bdRoomsGrid');
   g.innerHTML = '';
   ROOMS.forEach(r => {
     const btn = document.createElement('button');
@@ -1099,44 +1135,44 @@ function renderBdRooms() {
 }
 
 function getNights() {
-  const a = document.getElementById('bdArrive').value;
-  const b = document.getElementById('bdDepart').value;
+  const a = $('bdArrive').value;
+  const b = $('bdDepart').value;
   if (!a || !b) return 2;
   const diff = (new Date(b) - new Date(a)) / 86400000;
   return Math.max(1, Math.round(diff)) || 2;
 }
 
 function updateBdSummary() {
-  const room = ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
+  const room = getSelectedRoom();
   const nights = getNights();
-  const total = room.price * nights;
-  document.getElementById('bdSumRoom').textContent = room.name;
-  document.getElementById('bdSumMeta').textContent = `${nights} nuit${nights>1?'s':''} · ${bdGuests} voyageur${bdGuests>1?'s':''}`;
-  document.getElementById('bdSumLine').innerHTML = `<span>${room.price}€ × ${nights} nuit${nights>1?'s':''}</span><span>${room.price*nights}€</span>`;
-  document.getElementById('bdSumTotal').textContent = total + '€';
+  const total = calcTotal(room, nights);
+  $('bdSumRoom').textContent = room.name;
+  $('bdSumMeta').textContent = `${nights} nuit${nights>1?'s':''} · ${bdGuests} voyageur${bdGuests>1?'s':''}`;
+  $('bdSumLine').innerHTML = `<span>${room.price}€ × ${nights} nuit${nights>1?'s':''}</span><span>${total}€</span>`;
+  $('bdSumTotal').textContent = total + '€';
 }
 
-document.getElementById('bdArrive').addEventListener('change', updateBdSummary);
-document.getElementById('bdDepart').addEventListener('change', updateBdSummary);
+$('bdArrive').addEventListener('change', updateBdSummary);
+$('bdDepart').addEventListener('change', updateBdSummary);
 
 function goStep2() {
-  const room = ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
+  const room = getSelectedRoom();
   const nights = getNights();
-  const arrive = document.getElementById('bdArrive').value || '—';
-  const depart = document.getElementById('bdDepart').value || '—';
-  document.getElementById('bdSum2Room').textContent = `${room.name} — ${nights} nuit${nights>1?'s':''}`;
-  document.getElementById('bdSum2Meta').textContent = `${arrive} → ${depart} · ${bdGuests} pers.`;
-  document.getElementById('bdSum2Total').textContent = (room.price * nights) + '€';
-  document.getElementById('bdStep1').style.display = 'none';
-  document.getElementById('bdStep2').style.display = 'block';
+  const arrive = $('bdArrive').value || '—';
+  const depart = $('bdDepart').value || '—';
+  $('bdSum2Room').textContent = `${room.name} — ${nights} nuit${nights>1?'s':''}`;
+  $('bdSum2Meta').textContent = `${arrive} → ${depart} · ${bdGuests} pers.`;
+  $('bdSum2Total').textContent = calcTotal(room, nights) + '€';
+  $('bdStep1').style.display = 'none';
+  $('bdStep2').style.display = 'block';
 }
 function goStep1() {
-  document.getElementById('bdStep1').style.display = 'block';
-  document.getElementById('bdStep2').style.display = 'none';
+  $('bdStep1').style.display = 'block';
+  $('bdStep2').style.display = 'none';
 }
 function submitBooking() {
-  const name = document.getElementById('bdName').value;
-  const room = ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
+  const name = $('bdName').value;
+  const room = getSelectedRoom();
   const nights = getNights();
   alert(`Merci ${name || '!'}\n\nDemande envoyée pour ${room.name}, ${nights} nuit(s).\n\nNous vous répondons par email / WhatsApp sous 30 min.\n\n— L'équipe du Riad Zahir`);
   closeBooking();
@@ -1145,23 +1181,21 @@ function submitBooking() {
 // LIGHTBOX
 function openLightbox(i) {
   lbIdx = i;
-  document.getElementById('lbImg').src = GALLERY[i].src;
-  document.getElementById('lightbox').classList.add('open');
-  document.documentElement.style.overflow = 'hidden';
+  $('lbImg').src = GALLERY[i].src;
+  togglePanel('lightbox', null, true);
 }
 function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-  document.documentElement.style.overflow = '';
+  togglePanel('lightbox', null, false);
 }
 function changeLb(d) {
   lbIdx = (lbIdx + d + GALLERY.length) % GALLERY.length;
-  document.getElementById('lbImg').src = GALLERY[lbIdx].src;
+  $('lbImg').src = GALLERY[lbIdx].src;
 }
 
 // KEYBOARD
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeRoomDrawer(); closeBooking(); closeLightbox(); }
-  if (document.getElementById('lightbox').classList.contains('open')) {
+  if ($('lightbox').classList.contains('open')) {
     if (e.key === 'ArrowLeft') changeLb(-1);
     if (e.key === 'ArrowRight') changeLb(1);
   }
