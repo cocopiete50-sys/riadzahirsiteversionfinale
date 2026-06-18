@@ -874,7 +874,8 @@ let lbIdx = 0;
 let selectedRoomId = ROOMS[0].id;
 
 // YEAR
-document.getElementById('year').textContent = new Date().getFullYear();
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 // ===== BASE HERO JS (from redesign-riad-zahir-website) =====
 
@@ -918,53 +919,78 @@ window.addEventListener('load', () => {
     const el = document.getElementById('preloaderBase');
     if (el) { el.style.opacity = '0'; setTimeout(() => el.style.display = 'none', 750); }
     // Hero stagger animation
-    const heroTl = gsap ? gsap.timeline() : null;
-    if (heroTl) {
-      heroTl.from('#heroEyebrow', { opacity: 0, y: 20, duration: 0.85, ease: 'power3.out' })
-        .from('#heroTitle', { opacity: 0, y: 30, duration: 0.95, ease: 'power3.out' }, '-=0.6')
-        .from('#heroDesc', { opacity: 0, y: 30, duration: 0.95, ease: 'power3.out' }, '-=0.6')
-        .from('#heroButtons', { opacity: 0, y: 30, duration: 0.95, ease: 'power3.out' }, '-=0.6')
-        .from('#heroScroll', { opacity: 0, duration: 1 }, '-=0.4');
-    } else {
+    try {
+      if (typeof gsap !== 'undefined' && gsap.timeline) {
+        const heroTl = gsap.timeline();
+        heroTl.from('#heroEyebrow', { opacity: 0, y: 20, duration: 0.85, ease: 'power3.out' })
+          .from('#heroTitle', { opacity: 0, y: 30, duration: 0.95, ease: 'power3.out' }, '-=0.6')
+          .from('#heroDesc', { opacity: 0, y: 30, duration: 0.95, ease: 'power3.out' }, '-=0.6')
+          .from('#heroButtons', { opacity: 0, y: 30, duration: 0.95, ease: 'power3.out' }, '-=0.6')
+          .from('#heroScroll', { opacity: 0, duration: 1 }, '-=0.4');
+      } else {
+        document.querySelectorAll('#heroEyebrow,#heroTitle,#heroDesc,#heroButtons,#heroScroll').forEach(el => { el.style.opacity = '1'; });
+      }
+    } catch (err) {
+      console.warn('[Riad Zahir] Hero animation failed, showing content directly:', err.message);
       document.querySelectorAll('#heroEyebrow,#heroTitle,#heroDesc,#heroButtons,#heroScroll').forEach(el => { el.style.opacity = '1'; });
     }
   }, 1450);
 });
 
 // NAV SCROLL (BASE)
-if (typeof ScrollTrigger !== 'undefined') {
-  ScrollTrigger.create({
-    start: 'top -24',
-    onUpdate: self => {
-      document.getElementById('headerBase').classList.toggle('scrolled', self.progress > 0);
-    }
+try {
+  if (typeof ScrollTrigger !== 'undefined' && ScrollTrigger.create) {
+    ScrollTrigger.create({
+      start: 'top -24',
+      onUpdate: self => {
+        const header = document.getElementById('headerBase');
+        if (header) header.classList.toggle('scrolled', self.progress > 0);
+      }
+    });
+  } else {
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('headerBase');
+      if (header) header.classList.toggle('scrolled', window.scrollY > 24);
+    });
+  }
+} catch (err) {
+  console.warn('[Riad Zahir] ScrollTrigger setup failed:', err.message);
+  window.addEventListener('scroll', () => {
+    const header = document.getElementById('headerBase');
+    if (header) header.classList.toggle('scrolled', window.scrollY > 24);
   });
 }
 
 // HERO PARALLAX (BASE)
-if (typeof gsap !== 'undefined') {
-  gsap.to('#heroParallax', {
-    yPercent: 15,
-    ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-  });
-  gsap.to('#heroContent', {
-    y: -70,
-    opacity: 0,
-    ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-  });
-} else {
-  window.addEventListener('scroll', () => {
-    const s = window.scrollY;
-    const h = document.getElementById('hero');
-    if (h) {
-      const progress = Math.min(s / h.offsetHeight, 1);
-      document.getElementById('heroParallax').style.transform = `translateY(${progress * 15}px) scale(1.08)`;
-      document.getElementById('heroContent').style.transform = `translateY(${-progress * 70}px)`;
-      document.getElementById('heroContent').style.opacity = 1 - progress;
-    }
-  });
+try {
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.to('#heroParallax', {
+      yPercent: 15,
+      ease: 'none',
+      scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+    gsap.to('#heroContent', {
+      y: -70,
+      opacity: 0,
+      ease: 'none',
+      scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+  } else {
+    window.addEventListener('scroll', () => {
+      const s = window.scrollY;
+      const h = document.getElementById('hero');
+      const parallax = document.getElementById('heroParallax');
+      const content = document.getElementById('heroContent');
+      if (h && parallax && content) {
+        const progress = Math.min(s / h.offsetHeight, 1);
+        parallax.style.transform = `translateY(${progress * 15}px) scale(1.08)`;
+        content.style.transform = `translateY(${-progress * 70}px)`;
+        content.style.opacity = 1 - progress;
+      }
+    });
+  }
+} catch (err) {
+  console.warn('[Riad Zahir] Parallax setup failed:', err.message);
 }
 
 // MOBILE MENU
@@ -993,36 +1019,44 @@ document.querySelectorAll('.menuLink').forEach(el => {
 
 // ROOMS GRID
 const rg = document.getElementById('roomsGrid');
-ROOMS.forEach(r => {
-  const el = document.createElement('article');
-  el.className = 'room-card';
-  el.innerHTML = `
-    <div class="room-img-wrap">
-      <img src="${r.img}" alt="${r.name}" loading="lazy"/>
-      <div class="room-tag">${r.tag}</div>
-      <div class="room-price">à partir de ${r.price}€</div>
-    </div>
-    <div class="room-body">
-      <div class="room-name display">${r.name}</div>
-      <div class="room-meta">${r.size} · ${r.guests} pers. · ${r.beds}</div>
-      <div class="room-cta">Voir la chambre <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-    </div>`;
-  el.addEventListener('click', () => openRoomDrawer(r));
-  rg.appendChild(el);
-});
+if (rg) {
+  ROOMS.forEach(r => {
+    const el = document.createElement('article');
+    el.className = 'room-card';
+    el.innerHTML = `
+      <div class="room-img-wrap">
+        <img src="${r.img}" alt="${r.name}" loading="lazy"/>
+        <div class="room-tag">${r.tag}</div>
+        <div class="room-price">à partir de ${r.price}€</div>
+      </div>
+      <div class="room-body">
+        <div class="room-name display">${r.name}</div>
+        <div class="room-meta">${r.size} · ${r.guests} pers. · ${r.beds}</div>
+        <div class="room-cta">Voir la chambre <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </div>`;
+    el.addEventListener('click', () => openRoomDrawer(r));
+    rg.appendChild(el);
+  });
+} else {
+  console.error('[Riad Zahir] #roomsGrid element not found — rooms cannot be rendered.');
+}
 
 // EXPERIENCES GRID
 const eg = document.getElementById('expGrid');
-EXPERIENCES.forEach(exp => {
-  eg.innerHTML += `<div class="exp-card">
-    <img src="${exp.img}" alt="${exp.title}" loading="lazy"/>
-    <div class="exp-body">
-      <div class="exp-meta">${exp.meta}</div>
-      <div class="exp-title display">${exp.title}</div>
-      <p class="exp-desc">${exp.desc}</p>
-    </div>
-  </div>`;
-});
+if (eg) {
+  EXPERIENCES.forEach(exp => {
+    eg.innerHTML += `<div class="exp-card">
+      <img src="${exp.img}" alt="${exp.title}" loading="lazy"/>
+      <div class="exp-body">
+        <div class="exp-meta">${exp.meta}</div>
+        <div class="exp-title display">${exp.title}</div>
+        <p class="exp-desc">${exp.desc}</p>
+      </div>
+    </div>`;
+  });
+} else {
+  console.error('[Riad Zahir] #expGrid element not found — experiences cannot be rendered.');
+}
 
 // TESTIMONIALS
 function renderTesti() {
@@ -1039,13 +1073,17 @@ renderTesti();
 
 // GALLERY
 const gg = document.getElementById('galleryGrid');
-GALLERY.forEach((g, i) => {
-  const el = document.createElement('div');
-  el.className = 'g-item' + (g.big ? ' big' : '');
-  el.innerHTML = `<img src="${g.src}" alt="Riad Zahir Marrakech" loading="lazy"/>`;
-  el.addEventListener('click', () => openLightbox(i));
-  gg.appendChild(el);
-});
+if (gg) {
+  GALLERY.forEach((g, i) => {
+    const el = document.createElement('div');
+    el.className = 'g-item' + (g.big ? ' big' : '');
+    el.innerHTML = `<img src="${g.src}" alt="Riad Zahir Marrakech" loading="lazy"/>`;
+    el.addEventListener('click', () => openLightbox(i));
+    gg.appendChild(el);
+  });
+} else {
+  console.error('[Riad Zahir] #galleryGrid element not found — gallery cannot be rendered.');
+}
 
 // ROOM DRAWER
 function openRoomDrawer(r) {
@@ -1088,6 +1126,10 @@ function changeBdGuests(d) {
 
 function renderBdRooms() {
   const g = document.getElementById('bdRoomsGrid');
+  if (!g) {
+    console.error('[Riad Zahir] #bdRoomsGrid not found — booking rooms cannot be rendered.');
+    return;
+  }
   g.innerHTML = '';
   ROOMS.forEach(r => {
     const btn = document.createElement('button');
@@ -1099,69 +1141,144 @@ function renderBdRooms() {
 }
 
 function getNights() {
-  const a = document.getElementById('bdArrive').value;
-  const b = document.getElementById('bdDepart').value;
+  const arriveEl = document.getElementById('bdArrive');
+  const departEl = document.getElementById('bdDepart');
+  if (!arriveEl || !departEl) {
+    console.warn('[Riad Zahir] Date input elements not found, defaulting to 2 nights.');
+    return 2;
+  }
+  const a = arriveEl.value;
+  const b = departEl.value;
   if (!a || !b) return 2;
-  const diff = (new Date(b) - new Date(a)) / 86400000;
-  return Math.max(1, Math.round(diff)) || 2;
+  const arriveDate = new Date(a);
+  const departDate = new Date(b);
+  if (isNaN(arriveDate.getTime()) || isNaN(departDate.getTime())) {
+    console.warn('[Riad Zahir] Invalid date values:', a, b);
+    return 2;
+  }
+  const diff = (departDate - arriveDate) / 86400000;
+  if (diff <= 0) {
+    console.warn('[Riad Zahir] Departure date must be after arrival date.');
+    return 1;
+  }
+  return Math.max(1, Math.round(diff));
 }
 
 function updateBdSummary() {
-  const room = ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
+  const room = ROOMS.find(r => r.id === selectedRoomId);
+  if (!room) {
+    console.warn('[Riad Zahir] Selected room not found, falling back to first room.');
+  }
+  const activeRoom = room || ROOMS[0];
   const nights = getNights();
-  const total = room.price * nights;
-  document.getElementById('bdSumRoom').textContent = room.name;
-  document.getElementById('bdSumMeta').textContent = `${nights} nuit${nights>1?'s':''} · ${bdGuests} voyageur${bdGuests>1?'s':''}`;
-  document.getElementById('bdSumLine').innerHTML = `<span>${room.price}€ × ${nights} nuit${nights>1?'s':''}</span><span>${room.price*nights}€</span>`;
-  document.getElementById('bdSumTotal').textContent = total + '€';
+  const total = activeRoom.price * nights;
+  const sumRoom = document.getElementById('bdSumRoom');
+  const sumMeta = document.getElementById('bdSumMeta');
+  const sumLine = document.getElementById('bdSumLine');
+  const sumTotal = document.getElementById('bdSumTotal');
+  if (sumRoom) sumRoom.textContent = activeRoom.name;
+  if (sumMeta) sumMeta.textContent = `${nights} nuit${nights>1?'s':''} · ${bdGuests} voyageur${bdGuests>1?'s':''}`;
+  if (sumLine) sumLine.innerHTML = `<span>${activeRoom.price}€ × ${nights} nuit${nights>1?'s':''}</span><span>${activeRoom.price*nights}€</span>`;
+  if (sumTotal) sumTotal.textContent = total + '€';
 }
 
-document.getElementById('bdArrive').addEventListener('change', updateBdSummary);
-document.getElementById('bdDepart').addEventListener('change', updateBdSummary);
+const bdArriveEl = document.getElementById('bdArrive');
+const bdDepartEl = document.getElementById('bdDepart');
+if (bdArriveEl) bdArriveEl.addEventListener('change', updateBdSummary);
+else console.warn('[Riad Zahir] #bdArrive not found — date change listener not attached.');
+if (bdDepartEl) bdDepartEl.addEventListener('change', updateBdSummary);
+else console.warn('[Riad Zahir] #bdDepart not found — date change listener not attached.');
 
 function goStep2() {
+  const arriveInput = document.getElementById('bdArrive');
+  const departInput = document.getElementById('bdDepart');
+  const arrive = arriveInput ? arriveInput.value : '';
+  const depart = departInput ? departInput.value : '';
+
+  if (!arrive || !depart) {
+    alert('Veuillez sélectionner vos dates d\'arrivée et de départ.');
+    return;
+  }
+  if (new Date(depart) <= new Date(arrive)) {
+    alert('La date de départ doit être après la date d\'arrivée.');
+    return;
+  }
+
   const room = ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
   const nights = getNights();
-  const arrive = document.getElementById('bdArrive').value || '—';
-  const depart = document.getElementById('bdDepart').value || '—';
-  document.getElementById('bdSum2Room').textContent = `${room.name} — ${nights} nuit${nights>1?'s':''}`;
-  document.getElementById('bdSum2Meta').textContent = `${arrive} → ${depart} · ${bdGuests} pers.`;
-  document.getElementById('bdSum2Total').textContent = (room.price * nights) + '€';
-  document.getElementById('bdStep1').style.display = 'none';
-  document.getElementById('bdStep2').style.display = 'block';
+  const sum2Room = document.getElementById('bdSum2Room');
+  const sum2Meta = document.getElementById('bdSum2Meta');
+  const sum2Total = document.getElementById('bdSum2Total');
+  const step1 = document.getElementById('bdStep1');
+  const step2 = document.getElementById('bdStep2');
+
+  if (sum2Room) sum2Room.textContent = `${room.name} — ${nights} nuit${nights>1?'s':''}`;
+  if (sum2Meta) sum2Meta.textContent = `${arrive} → ${depart} · ${bdGuests} pers.`;
+  if (sum2Total) sum2Total.textContent = (room.price * nights) + '€';
+  if (step1) step1.style.display = 'none';
+  if (step2) step2.style.display = 'block';
 }
 function goStep1() {
-  document.getElementById('bdStep1').style.display = 'block';
-  document.getElementById('bdStep2').style.display = 'none';
+  const step1 = document.getElementById('bdStep1');
+  const step2 = document.getElementById('bdStep2');
+  if (step1) step1.style.display = 'block';
+  if (step2) step2.style.display = 'none';
 }
 function submitBooking() {
-  const name = document.getElementById('bdName').value;
+  const nameEl = document.getElementById('bdName');
+  const emailEl = document.getElementById('bdEmail');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const email = emailEl ? emailEl.value.trim() : '';
+
+  const errors = [];
+  if (!name) errors.push('Veuillez entrer votre nom.');
+  if (!email) {
+    errors.push('Veuillez entrer votre email.');
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.push('Veuillez entrer un email valide.');
+  }
+
+  if (errors.length > 0) {
+    alert(errors.join('\n'));
+    return;
+  }
+
   const room = ROOMS.find(r => r.id === selectedRoomId) || ROOMS[0];
   const nights = getNights();
-  alert(`Merci ${name || '!'}\n\nDemande envoyée pour ${room.name}, ${nights} nuit(s).\n\nNous vous répondons par email / WhatsApp sous 30 min.\n\n— L'équipe du Riad Zahir`);
+  alert(`Merci ${name} !\n\nDemande envoyée pour ${room.name}, ${nights} nuit(s).\n\nNous vous répondons par email / WhatsApp sous 30 min.\n\n— L'équipe du Riad Zahir`);
   closeBooking();
 }
 
 // LIGHTBOX
 function openLightbox(i) {
+  if (i < 0 || i >= GALLERY.length) {
+    console.warn('[Riad Zahir] Lightbox index out of bounds:', i);
+    return;
+  }
   lbIdx = i;
-  document.getElementById('lbImg').src = GALLERY[i].src;
-  document.getElementById('lightbox').classList.add('open');
+  const img = document.getElementById('lbImg');
+  const lb = document.getElementById('lightbox');
+  if (img) img.src = GALLERY[i].src;
+  if (lb) lb.classList.add('open');
   document.documentElement.style.overflow = 'hidden';
 }
 function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
+  const lb = document.getElementById('lightbox');
+  if (lb) lb.classList.remove('open');
   document.documentElement.style.overflow = '';
 }
 function changeLb(d) {
+  if (GALLERY.length === 0) return;
   lbIdx = (lbIdx + d + GALLERY.length) % GALLERY.length;
-  document.getElementById('lbImg').src = GALLERY[lbIdx].src;
+  const img = document.getElementById('lbImg');
+  if (img) img.src = GALLERY[lbIdx].src;
 }
 
 // KEYBOARD
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeRoomDrawer(); closeBooking(); closeLightbox(); }
-  if (document.getElementById('lightbox').classList.contains('open')) {
+  const lb = document.getElementById('lightbox');
+  if (lb && lb.classList.contains('open')) {
     if (e.key === 'ArrowLeft') changeLb(-1);
     if (e.key === 'ArrowRight') changeLb(1);
   }
